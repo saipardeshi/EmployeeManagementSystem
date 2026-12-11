@@ -74,16 +74,9 @@ public class UserService {
 			u.setEmail(u.getEmail().trim());
 		}
 
-		// Assign default role: username 'admin' gets ROLE_ADMIN, all other signups get ROLE_USER
-		if (u.getRole() == null || u.getRole().isBlank()) {
-			u.setRole("admin".equalsIgnoreCase(username) ? "ROLE_ADMIN" : "ROLE_USER");
-		} else {
-			String r = u.getRole().trim().toUpperCase();
-			if (!r.startsWith("ROLE_")) {
-				r = "ROLE_" + r;
-			}
-			u.setRole(r);
-		}
+		// Self-registered accounts are always ROLE_USER. Any role sent by the client is ignored;
+		// admin accounts come only from initDefaultAccounts() or the database.
+		u.setRole("ROLE_USER");
 
 		u.setPassword(passwordEncoder.encode(u.getPassword().trim()));
 		uRepo.save(u);

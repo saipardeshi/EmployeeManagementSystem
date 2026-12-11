@@ -13,17 +13,34 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import jakarta.annotation.PostConstruct;
+
 @Component
 public class JwtUtil {
 
 	private static final String HMAC_SHA256 = "HmacSHA256";
 	private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+	private static final int MIN_SECRET_BYTES = 32; // HS256 needs a key of at least 256 bits
 
-	@Value("${app.jwt.secret:StaffSyncSecureSecretKeyForHmacSha256TokenValidation2026!}")
+	// No default on purpose: a secret committed to source lets anyone forge tokens.
+	@Value("${app.jwt.secret:}")
 	private String secretKey;
 
 	@Value("${app.jwt.expiration-ms:86400000}") // 24 hours
 	private long expirationMs;
+
+	@PostConstruct
+	void validateSecret() {
+		if (secretKey == null || secretKey.isBlank()) {
+			throw new IllegalStateException(
+					"JWT secret is not set. Set the APP_JWT_SECRET environment variable to a random value of at least "
+							+ MIN_SECRET_BYTES + " characters.");
+		}
+		if (secretKey.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
+			throw new IllegalStateException(
+					"JWT secret is too short. APP_JWT_SECRET must be at least " + MIN_SECRET_BYTES + " bytes.");
+		}
+	}
 
 	public String generateToken(String username, String role) {
 		try {

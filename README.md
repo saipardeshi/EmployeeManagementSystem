@@ -16,6 +16,7 @@ Java 17, Spring Boot, MySQL, JWT, HTML/CSS/JavaScript
 ## Run Locally
 
 1. Create a MySQL database and set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_JWT_SECRET`
+   - `APP_JWT_SECRET` is required and must be at least 32 characters; the app will not start without it. Generate one with `openssl rand -base64 48`.
 2. Run `./mvnw spring-boot:run`
 3. Open `http://localhost:8081`
 
